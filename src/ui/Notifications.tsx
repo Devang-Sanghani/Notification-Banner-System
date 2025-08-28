@@ -10,11 +10,11 @@ const Notification = (props: notify) => {
   const notifyWrapper = document.getElementById("notifications");
   let style: string = "";
   let icon: ReactElement = <></>;
-  const [showDiv, setShowDiv] = useState(true);
+  const [isActive, setIsActive] = useState(true);
   setTimeout(() => {
-    setShowDiv(false);
+    setIsActive(false);
   }, 3000);
-  switch (props.status.toLowerCase()) {
+  switch (props.status) {
     case "success": {
       style = "text-green-500 border-green-600";
       icon = <CircleCheckBig className={style} size={44} />;
@@ -35,7 +35,7 @@ const Notification = (props: notify) => {
     }
   }
   const onCloseNotification = () => {
-    setShowDiv(false);
+    setIsActive(false);
   };
   return (
     <>
@@ -43,7 +43,7 @@ const Notification = (props: notify) => {
         <div
           id="notify-wrapper"
           className={`transition-opacity duration-[1000ms] ease-in-out ${
-            showDiv ? "opacity-100" : "opacity-0"
+            isActive ? "opacity-100" : "opacity-0"
           } w-fit min-w-[200px] bg-amber-50 h-fit  min-h-[60px] flex border-b-5 ${style} ml-auto`}
         >
           <div

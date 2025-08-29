@@ -1,20 +1,14 @@
 import { CircleCheckBig, CircleX, TriangleAlert, X } from "lucide-react";
-import { useState, type ReactElement } from "react";
-import { createPortal } from "react-dom";
-type notify = {
-  status: "success" | "error" | "warning";
-  message: string;
-  dismissible?: boolean;
-};
-const Notification = (props: notify) => {
-  const notifyWrapper = document.getElementById("notifications");
+import { type ReactElement } from "react";
+import type { notify } from "../types/type";
+
+const Notification = (props: {
+  notify: notify;
+  onCloseBtnClick: (id: string) => void;
+}) => {
   let style: string = "";
   let icon: ReactElement = <></>;
-  const [isActive, setIsActive] = useState(true);
-  setTimeout(() => {
-    setIsActive(false);
-  }, 3000);
-  switch (props.status) {
+  switch (props.notify.status) {
     case "success": {
       style = "text-green-500 border-green-600";
       icon = <CircleCheckBig className={style} size={44} />;
@@ -34,40 +28,36 @@ const Notification = (props: notify) => {
       style = "";
     }
   }
-  const onCloseNotification = () => {
-    setIsActive(false);
-  };
   return (
     <>
-      {createPortal(
+      <div
+        key={props.notify.id}
+        id={props.notify.id.toString()}
+        className={`relative  w-fit min-w-[200px] bg-amber-50 h-fit z-10 top-3 right-3 mb-2 min-h-[60px] flex border-b-5 ${style} ml-auto`}
+      >
         <div
-          id="notify-wrapper"
-          className={`transition-opacity duration-[1000ms] ease-in-out ${
-            isActive ? "opacity-100" : "opacity-0"
-          } w-fit min-w-[200px] bg-amber-50 h-fit  min-h-[60px] flex border-b-5 ${style} ml-auto`}
+          id="type-icon"
+          className={`w-[60px] justify-center flex items-center`}
         >
-          <div
-            id="type-icon"
-            className={`w-[60px] justify-center flex items-center`}
-          >
-            {icon}
+          {icon}
+        </div>
+        <div
+          id="message"
+          className={`px-2 mx-auto justify-center flex items-center font-bold ${style}`}
+        >
+          {props.notify.message}
+        </div>
+        {props.notify.dismissible && (
+          <div className="p-1 z-20" id="test-id">
+            <button
+              className="cursor-pointer"
+              onClick={() => props.onCloseBtnClick(props.notify.id)}
+            >
+              <X size={20} />
+            </button>
           </div>
-          <div
-            id="message"
-            className={`px-2 mx-auto justify-center flex items-center font-bold ${style}`}
-          >
-            {props.message}
-          </div>
-          {props.dismissible && (
-            <div className="p-1">
-              <button className="cursor-pointer" onClick={onCloseNotification}>
-                <X size={20} />
-              </button>
-            </div>
-          )}
-        </div>,
-        notifyWrapper!
-      )}
+        )}
+      </div>
     </>
   );
 };
